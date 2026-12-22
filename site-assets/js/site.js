@@ -1,13 +1,20 @@
-// Personal site nav — mark active link by current path
+// Shared by every site page: mark the current page in the nav, play videos while they are on screen
 document.addEventListener('DOMContentLoaded', () => {
-  const path = window.location.pathname;
-  document.querySelectorAll('.site-nav-link').forEach(link => {
+  const path = location.pathname.replace(https://zihaozhang.cc/index\.html$/, '');
+  document.querySelectorAll('.site-nav-link, .site-nav-sublink').forEach(link => {
     const href = link.getAttribute('href');
-    if (href && path.startsWith(href) && href !== '/laar61400/') {
-      link.classList.add('active');
-    }
-    if (href === '/laar61400/' && (path === '/laar61400/' || path === 'https://zihaozhang.cc/index.html')) {
-      link.classList.add('active');
-    }
+    if (href === '/laar61400/' ? path === '/laar61400/' : path.startsWith(href)) link.classList.add('active');
+    if (href === path) link.setAttribute('aria-current', 'page');
   });
+
+  const videos = document.querySelectorAll('video[data-autoplay]');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    videos.forEach(v => { v.controls = true; });
+    return;
+  }
+  const onScreen = new IntersectionObserver(entries => entries.forEach(en => {
+    if (en.isIntersecting) en.target.play().catch(() => {});   // the browser may refuse autoplay
+    else en.target.pause();
+  }), { rootMargin: '200px 0px' });
+  videos.forEach(v => onScreen.observe(v));
 });
